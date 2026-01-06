@@ -57,7 +57,7 @@ class PneumoniaModel:
             self.model.to(DEVICE)
             self.model.eval()
             
-            print(f"✅ Model loaded successfully on {DEVICE}")
+            print(f"✅ Pneumonia model loaded successfully on {DEVICE}")
             
         except Exception as e:
             print(f"❌ Error loading model: {str(e)}")
@@ -116,17 +116,25 @@ async def home(request: Request):
 async def predict_pneumonia(file: UploadFile = File(...)):
     """API endpoint for pneumonia prediction"""
     
+    print(f"📤 Received file: {file.filename}, Content-Type: {file.content_type}")
+    
     # Validate file type
     if not file.content_type.startswith('image/'):
+        print(f"❌ Invalid file type: {file.content_type}")
         raise HTTPException(status_code=400, detail="File must be an image")
     
     try:
         # Read and process image
         contents = await file.read()
+        print(f"📊 File size: {len(contents)} bytes")
+        
         image = Image.open(io.BytesIO(contents))
+        print(f"🖼️ Image size: {image.size}, Mode: {image.mode}")
         
         # Make prediction
+        print("🔮 Making prediction...")
         result = model_instance.predict(image)
+        print(f"✅ Prediction result: {result['prediction']} ({result['confidence']}%)")
         
         # Convert image to base64 for display
         buffered = io.BytesIO()
@@ -139,6 +147,7 @@ async def predict_pneumonia(file: UploadFile = File(...)):
         return result
         
     except Exception as e:
+        print(f"❌ Prediction error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
 
 @app.get("/health")
@@ -152,4 +161,7 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    print("🚀 Starting Pneumonia Detection Server...")
+    print("📍 Access the application at: http://localhost:8000")
+    print("📍 Alternative URL: http://127.0.0.1:8000")
+    uvicorn.run(app, host="127.0.0.1", port=8000)

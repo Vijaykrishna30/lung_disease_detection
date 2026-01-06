@@ -61,6 +61,11 @@ body {
     background: #e8f5e8;
 }
 
+.upload-area.drag-over {
+    border-color: var(--success-color);
+    background: #e8f5e8;
+}
+
 .upload-content i {
     transition: all 0.3s ease;
 }
